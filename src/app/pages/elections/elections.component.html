@@ -1,6 +1,8 @@
 <h2>{{ title }}</h2>
 
-<button routerLink="/election/new">Create new election</button>
+@if (isAdmin$ | async ) {
+    <button routerLink="/election/new">Create new election</button>
+}
 
 @for (election of elections; track election.id) {
 <div>
@@ -9,9 +11,11 @@
         View
     </button>
 
-    <button (click)="deleteElectionById(election.id)">
-        Delete
-    </button>
+    @if (isAdmin$ | async ) {
+         <button (click)="deleteElectionById(election.id)">
+            Delete
+        </button>
+    }
 </div>
 }
 

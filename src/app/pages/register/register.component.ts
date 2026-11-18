@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RegisterRequest } from '../../models/register-request';
 import { AuthService } from '../../services/auth.service';
 import { UserResponse } from '../../models/user-response';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-register',
@@ -19,8 +20,13 @@ export class RegisterComponent {
   }
 
   constructor(
-    private authService: AuthService
+    private authService: AuthService,
+    private rout: Router
   ) { }
+
+  backToLogin() {
+    this.rout.navigate(['/login']);
+  }
 
   register() {
     const request: RegisterRequest = {
@@ -30,6 +36,7 @@ export class RegisterComponent {
 
     this.authService.registerUser(request).subscribe((resp: UserResponse) => {
       console.log(resp.message);
+      this.rout.navigate(['/login']);
     },
       (err: any) => {
         if (err.status === 403) {

@@ -24,6 +24,10 @@ export class LoginComponent {
     private rout: Router
   ) { }
 
+  goToRegister() {
+    this.rout.navigate(['/register']);
+  }
+
   login() {
     const request: LoginRequest = {
       email: this.newRequest.email,

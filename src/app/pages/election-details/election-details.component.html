@@ -11,7 +11,9 @@
     } @else {
     {{ election.title }}
 
-    <button (click)="editTitle()">Edit</button>
+        @if (isAdmin$ | async ) {
+            <button (click)="editTitle()">Edit</button>
+        }
     }
 </p>
 
@@ -29,7 +31,9 @@
     } @else {
     {{ election.status }}
 
-    <button (click)="editStatus()">Edit</button>
+        @if (isAdmin$ | async ) {
+            <button (click)="editStatus()">Edit</button>
+        }
     }
 </p>
 
@@ -44,7 +48,9 @@
     } @else {
     {{ election.startDate }}
 
-    <button (click)="editStartDate()">Edit</button>
+        @if (isAdmin$ | async ) {
+            <button (click)="editStartDate()">Edit</button>
+        }
     }
 </p>
 
@@ -59,7 +65,9 @@
     } @else {
     {{ election.endDate }}
 
-    <button (click)="editEndDate()">Edit</button>
+        @if (isAdmin$ | async ) {
+            <button (click)="editEndDate()">Edit</button>
+        }
     }
 </p>
 

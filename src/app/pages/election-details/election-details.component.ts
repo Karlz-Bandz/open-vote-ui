@@ -1,15 +1,18 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { Election } from '../../models/election';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ElectionsService } from '../../services/elections.service';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../services/auth.service';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
   selector: 'app-election-details',
   standalone: true,
   imports: [
     RouterLink,
-    FormsModule
+    FormsModule,
+    AsyncPipe
   ],
   templateUrl: './election-details.component.html',
   styleUrl: './election-details.component.scss'
@@ -26,6 +29,10 @@ export class ElectionDetailsComponent implements OnInit {
   editedTitle = '';
   editedStartDate = '';
   editedEndDate = '';
+
+  private authService = inject(AuthService);
+
+  isAdmin$ = this.authService.idAdmin$;
 
   constructor(
     private router: ActivatedRoute,
