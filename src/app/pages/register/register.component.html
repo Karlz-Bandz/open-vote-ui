@@ -1,1 +1,14 @@
-<p>register works!</p>
+<h2>User registration</h2>
+<form (ngSubmit)="register()">
+    <div>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="text" [(ngModel)]="newRequest.email" required />
+    </div>
+
+     <div>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" [(ngModel)]="newRequest.password" required />
+    </div>
+
+    <button type="submit">Register</button>
+</form>

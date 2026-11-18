@@ -1,12 +1,42 @@
 import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RegisterRequest } from '../../models/register-request';
+import { AuthService } from '../../services/auth.service';
+import { UserResponse } from '../../models/user-response';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [],
+  imports: [FormsModule],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss'
 })
 export class RegisterComponent {
 
+  newRequest = {
+    email: '',
+    password: ''
+  }
+
+  constructor(
+    private authService: AuthService
+  ) { }
+
+  register() {
+    const request: RegisterRequest = {
+      email: this.newRequest.email,
+      password: this.newRequest.password
+    }
+
+    this.authService.registerUser(request).subscribe((resp: UserResponse) => {
+      console.log(resp.message);
+    },
+      (err: any) => {
+        if (err.status === 403) {
+          console.error('Wrong email or password!');
+        } else {
+          console.error('Server not working!');
+        }
+      })
+  }
 }
