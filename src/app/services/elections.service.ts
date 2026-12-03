@@ -1,53 +1,55 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Election } from '../models/election';
+import { environment } from '../environment/environment';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { CreateElectionRequest } from '../models/create-election-request';
+import { CreateElectionResponse } from '../models/create-election-response';
+import { UpdateStartDateRequest } from '../models/update-start-date-request';
+import { UpdateEndDateRequest } from '../models/update-end-date-request';
+import { UpdateTitleRequest } from '../models/update-title-request';
+import { UpdateStatusRequest } from '../models/update-status-request';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ElectionsService {
 
-  elections: Election[] = [
-    {
-      id: 1,
-      title: 'Student council election',
-      status: 'OPENED',
-      startDate: '2026-10-21T10:00',
-      endDate: '2026-10-25T18:00'
-    },
-    {
-      id: 2,
-      title: 'Local community election',
-      status: 'FINISHED',
-      startDate: '2026-10-21T10:00',
-      endDate: '2026-10-25T18:00'
-    }
-  ]
+  private apiUrl = environment.apiUrl;
 
-  constructor() { }
+  private http = inject(HttpClient);
 
-  getNextId(): number {
-    if (this.elections.length === 0) {
-      return 1;
-    }
+  constructor() {}
 
-    return Math.max(...this.elections.map(election => election.id)) + 1;
+  updateElectionStatusById(electionId: number, updateStatusRequest: UpdateStatusRequest): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/election/update/status/` + electionId, updateStatusRequest);
   }
 
-  deleteElectionById(electionId: number): void {
-    this.elections = this.elections.filter(
-      election => election.id !== electionId
-    );
+  updateElectionTitleById(electionId: number, updateTitleRequest: UpdateTitleRequest): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/election/update/title/` + electionId, updateTitleRequest);
   }
 
-  addNewElection(election: Election): void {
-    this.elections.push(election);
+  updateElectionEndDateById(electionId: number, updateEndDateRequest: UpdateEndDateRequest): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/election/update/date/end/` + electionId, updateEndDateRequest);
   }
 
-  getAllElections(): Election[] {
-    return this.elections;
+  updateElectionStartDateById(electionId: number, updateStartDateRequest: UpdateStartDateRequest): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/election/update/date/start/` + electionId, updateStartDateRequest);
   }
 
-  getElectionById(id: number): Election | undefined {
-    return this.elections.find(election => election.id === id);
+  deleteElectionById(electionId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/election/delete/` + electionId);
+  }
+
+  addNewElection(election: CreateElectionRequest): Observable<CreateElectionResponse> {
+    return this.http.post<CreateElectionResponse>(`${this.apiUrl}/election/create`, election);
+  }
+
+  getAllElections(): Observable<Election[]> {
+    return this.http.get<Election[]>(`${this.apiUrl}/election/all`);
+  }
+
+  getElectionById(electionId: number): Observable<Election> {
+    return this.http.get<Election>(`${this.apiUrl}/election/` + electionId);
   }
 }

@@ -1,13 +1,17 @@
 import { Component } from '@angular/core';
 import { ElectionsService } from '../../services/elections.service';
-import { Election } from '../../models/election';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { CreateElectionRequest } from '../../models/create-election-request';
+import { CreateElectionResponse } from '../../models/create-election-response';
 
 @Component({
   selector: 'app-create-election',
   standalone: true,
-  imports: [FormsModule],
+  imports: [
+    FormsModule,
+    RouterLink
+  ],
   templateUrl: './create-election.component.html',
   styleUrl: './create-election.component.scss'
 })
@@ -16,11 +20,10 @@ export class CreateElectionComponent {
   constructor(
     private electionService: ElectionsService,
     private router: Router
-  ) {}
+  ) { }
 
-  newElection = {
+  newElection: CreateElectionRequest = {
     title: '',
-    status: 'OPEN',
     startDate: '',
     endDate: ''
   };
@@ -40,23 +43,18 @@ export class CreateElectionComponent {
       return;
     }
 
-    const election: Election = {
-      id: this.electionService.getNextId(),
+    const election: CreateElectionRequest = {
       title: this.newElection.title.trim(),
-      status: this.newElection.status,
       startDate: this.newElection.startDate,
       endDate: this.newElection.endDate
     };
 
-    this.electionService.addNewElection(election);
-   
-    this.newElection = {
-      title: '',
-      status: 'OPEN',
-      startDate: '',
-      endDate: ''
-    };
-
-     this.router.navigate(['/elections']);
+    this.electionService.addNewElection(election).subscribe((resp: CreateElectionResponse) => {
+      console.log(resp);
+      this.router.navigate(['/elections']);
+    },
+      (err: any) => {
+        console.error(err);
+      });
   }
 }

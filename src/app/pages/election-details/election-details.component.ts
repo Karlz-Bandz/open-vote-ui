@@ -5,6 +5,10 @@ import { ElectionsService } from '../../services/elections.service';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { AsyncPipe } from '@angular/common';
+import { UpdateStartDateRequest } from '../../models/update-start-date-request';
+import { UpdateEndDateRequest } from '../../models/update-end-date-request';
+import { UpdateTitleRequest } from '../../models/update-title-request';
+import { UpdateStatusRequest } from '../../models/update-status-request';
 
 @Component({
   selector: 'app-election-details',
@@ -41,7 +45,9 @@ export class ElectionDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     const id = Number(this.router.snapshot.paramMap.get('id'));
-    this.election = this.electionService.getElectionById(id);
+    this.electionService.getElectionById(id).subscribe((resp: Election) => {
+      this.election = resp;
+    });
   }
 
   editEndDate() {
@@ -57,7 +63,7 @@ export class ElectionDetailsComponent implements OnInit {
     if (!this.election) {
       return;
     }
-
+    
     this.editedStartDate = this.election.startDate;
     this.isEditingStartDate = true;
   }
@@ -111,6 +117,19 @@ export class ElectionDetailsComponent implements OnInit {
       return;
     }
 
+    const updateEndDateRequest: UpdateEndDateRequest = {
+      newEndDate: this.editedEndDate
+    };
+
+    this.electionService.updateElectionEndDateById(this.election.id, updateEndDateRequest).subscribe({
+      next: () => {
+        console.log("OK!");
+      },
+      error: err => {
+        console.error(err);
+      }
+    });
+
     this.election.endDate = this.editedEndDate;
     this.isEditingEndDate = false;
   }
@@ -130,6 +149,19 @@ export class ElectionDetailsComponent implements OnInit {
       return;
     }
 
+    const updateStartDateRequest: UpdateStartDateRequest = {
+      newStartDate: this.editedStartDate
+    };
+
+    this.electionService.updateElectionStartDateById(this.election.id, updateStartDateRequest).subscribe({
+      next: () => {
+        console.log("OK!");
+      },
+      error: err => {
+        console.error(err);
+      }
+    });
+
     this.election.startDate = this.editedStartDate;
     this.isEditingStartDate = false;
   }
@@ -144,6 +176,19 @@ export class ElectionDetailsComponent implements OnInit {
       return;
     }
 
+    const updateTitleRequest: UpdateTitleRequest = {
+      newTitle: this.editedTitle
+    };
+
+    this.electionService.updateElectionTitleById(this.election.id, updateTitleRequest).subscribe({
+       next: () => {
+        console.log("OK!");
+      },
+      error: err => {
+        console.error(err);
+      }
+    });
+
     this.election.title = this.editedTitle;
     this.isEditingTitle = false;
   }
@@ -152,6 +197,19 @@ export class ElectionDetailsComponent implements OnInit {
     if (!this.election) {
       return;
     }
+
+    const updateStatusRequest: UpdateStatusRequest = {
+      status: this.editedStatus
+    };
+
+    this.electionService.updateElectionStatusById(this.election.id, updateStatusRequest).subscribe({
+       next: () => {
+        console.log("OK!");
+      },
+      error: err => {
+        console.error(err);
+      }
+    });
 
     this.election.status = this.editedStatus;
     this.isEditingStatus = false;

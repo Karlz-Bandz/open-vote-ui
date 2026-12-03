@@ -24,11 +24,26 @@ export class ElectionsComponent {
   isAdmin$ = this.authService.idAdmin$;
 
   constructor(private electionService: ElectionsService) {
-    this.elections = electionService.getAllElections();
+    this.getAllElections();
   }
 
-  deleteElectionById(electionId: number) {
-    this.electionService.deleteElectionById(electionId);
-    this.elections = this.electionService.getAllElections();
+  getAllElections(): void {
+    this.electionService.getAllElections().subscribe((resp: Election[]) => {
+      this.elections = resp;
+    },
+      (err: any) => {
+        console.error(err);
+      });
+  }
+
+  deleteElectionById(electionId: number): void {
+    this.electionService.deleteElectionById(electionId).subscribe({
+      next: () => {
+        this.getAllElections();
+      },
+      error: error => {
+        console.error(error);
+      }
+    });
   }
 }

@@ -60,7 +60,6 @@ export class AuthService {
     localStorage.removeItem('accessToken');
     this.loggedIn.next(false);
     this.router.navigate(['/login']);
-
   }
 
   loginUser(user: LoginRequest): Observable<LoginResponse> {

@@ -6,15 +6,6 @@
     </div>
 
     <div>
-        <label for="status">Status</label>
-
-        <select id="status" name="status" [(ngModel)]="newElection.status">
-            <option value="OPENED">OPENED</option>
-            <option value="FINISHED">FINISHED</option>
-        </select>
-    </div>
-
-    <div>
         <label for="startDate">Start date</label>
         <input id="startDate" name="startDate" type="datetime-local" [(ngModel)]="newElection.startDate" required />
     </div>
@@ -24,5 +15,7 @@
         <input id="endDate" name="endDate" type="datetime-local" [(ngModel)]="newElection.endDate" required />
     </div>
 
+    <button type="button" routerLink="/elections">Back to elections</button>
     <button type="submit">Add election</button>
+   
 </form>

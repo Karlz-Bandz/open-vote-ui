@@ -1,11 +1,11 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
+import { AuthService } from '../services/auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const router = inject(Router);
   const token = localStorage.getItem('accessToken');
+  const authService = inject(AuthService);
 
   const authReq = token
     ? req.clone({
@@ -22,8 +22,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         req.url.includes('/auth/register');
 
       if (error.status === 401 && !isAuthRequest) {
-        localStorage.removeItem('accessToken');
-        router.navigate(['/login']);
+        authService.logOut();
       }
 
       return throwError(() => error);
