@@ -1,78 +1,112 @@
 @if (election) {
 
-<p>
-    <strong>Title:</strong>
+    <p>
+        <strong>Title:</strong>
+        
+        @if (isEditingTitle) {
+        <input type="text" [(ngModel)]="editedTitle" required />
+
+        <button (click)="saveEditTitle()">Save</button>
+        <button (click)="cancelEditTitle()">Cancel</button>
+        } @else {
+        {{ election.title }}
+
+            @if (isAdmin$ | async ) {
+                <button (click)="editTitle()">Edit</button>
+            }
+        }
+    </p>
+
+    <p>
+        <strong>Status:</strong>
+
+        @if (isEditingStatus) {
+        <select [(ngModel)]="editedStatus">
+            <option value="OPENED">OPENED</option>
+            <option value="FINISHED">FINISHED</option>
+        </select>
+
+        <button (click)="saveEditStatus()">Save</button>
+        <button (click)="cancelEditStatus()">Cancel</button>
+        } @else {
+        {{ election.status }}
+
+            @if (isAdmin$ | async ) {
+                <button (click)="editStatus()">Edit</button>
+            }
+        }
+    </p>
+
+    <p>
+        <strong>Start date:</strong>
+
+        @if (isEditingStartDate) {
+        <input type="datetime-local" [(ngModel)]="editedStartDate" required />
+
+        <button (click)="saveEditStartDate()">Save</button>
+        <button (click)="cancelEditStartDate()">Cancel</button>
+        } @else {
+        {{ election.startDate }}
+
+            @if (isAdmin$ | async ) {
+                <button (click)="editStartDate()">Edit</button>
+            }
+        }
+    </p>
+
+    <p>
+        <strong>End date:</strong>
+
+        @if (isEditingEndDate) {
+        <input type="datetime-local" [(ngModel)]="editedEndDate" required />
+
+        <button (click)="saveEditEndDate()">Save</button>
+        <button (click)="cancelEditEndDate()">Cancel</button>
+        } @else {
+        {{ election.endDate }}
+
+            @if (isAdmin$ | async ) {
+                <button (click)="editEndDate()">Edit</button>
+            }
+        }
+    </p>
+
+     <p>
+        <strong>Candidates:</strong>
+
+        @if (election && election.candidates.length > 0) {
+            @for (candidate of election.candidates; track candidate.userId) {
+                <p> - {{ candidate.email }}</p>
+            }
+        } @else {
+            --
+        }
+    </p>
+
+    @if (isAdmin$ | async) {
+    <p>
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Select candidates</mat-label>
     
-    @if (isEditingTitle) {
-    <input type="text" [(ngModel)]="editedTitle" required />
-
-    <button (click)="saveEditTitle()">Save</button>
-    <button (click)="cancelEditTitle()">Cancel</button>
-    } @else {
-    {{ election.title }}
-
-        @if (isAdmin$ | async ) {
-            <button (click)="editTitle()">Edit</button>
-        }
+            <mat-select [(ngModel)]="selectedUserIds" multiple>
+    
+                @for (user of users; track user.userId) {
+                <mat-option [value]="user.userId">
+                    {{ user.email }}
+                </mat-option>
+                }
+    
+            </mat-select>
+        </mat-form-field>
+    
+        <button type="button" (click)="addCandidates()">
+            Edit candidates
+        </button>
+    </p>
     }
-</p>
-
-<p>
-    <strong>Status:</strong>
-
-    @if (isEditingStatus) {
-    <select [(ngModel)]="editedStatus">
-        <option value="OPENED">OPENED</option>
-        <option value="FINISHED">FINISHED</option>
-    </select>
-
-    <button (click)="saveEditStatus()">Save</button>
-    <button (click)="cancelEditStatus()">Cancel</button>
-    } @else {
-    {{ election.status }}
-
-        @if (isAdmin$ | async ) {
-            <button (click)="editStatus()">Edit</button>
-        }
-    }
-</p>
-
-<p>
-    <strong>Start date:</strong>
-
-    @if (isEditingStartDate) {
-    <input type="datetime-local" [(ngModel)]="editedStartDate" required />
-
-    <button (click)="saveEditStartDate()">Save</button>
-    <button (click)="cancelEditStartDate()">Cancel</button>
-    } @else {
-    {{ election.startDate }}
-
-        @if (isAdmin$ | async ) {
-            <button (click)="editStartDate()">Edit</button>
-        }
-    }
-</p>
-
-<p>
-    <strong>End date:</strong>
-
-    @if (isEditingEndDate) {
-    <input type="datetime-local" [(ngModel)]="editedEndDate" required />
-
-    <button (click)="saveEditEndDate()">Save</button>
-    <button (click)="cancelEditEndDate()">Cancel</button>
-    } @else {
-    {{ election.endDate }}
-
-        @if (isAdmin$ | async ) {
-            <button (click)="editEndDate()">Edit</button>
-        }
-    }
-</p>
-
+    
 } @else {
-<p>Election not found.</p>
+    <p>Election not found.</p>
 }
 
 <button type="button" routerLink="/elections">Back to elections</button>

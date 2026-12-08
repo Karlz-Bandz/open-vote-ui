@@ -9,6 +9,7 @@ import { UpdateStartDateRequest } from '../models/update-start-date-request';
 import { UpdateEndDateRequest } from '../models/update-end-date-request';
 import { UpdateTitleRequest } from '../models/update-title-request';
 import { UpdateStatusRequest } from '../models/update-status-request';
+import { AddCandidatesRequest } from '../models/add-candidates-request';
 
 @Injectable({
   providedIn: 'root'
@@ -20,6 +21,10 @@ export class ElectionsService {
   private http = inject(HttpClient);
 
   constructor() {}
+
+  addNewCandidatesToElection(addCandidatesRequest: AddCandidatesRequest): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/election/add/candidates`, addCandidatesRequest);
+  }
 
   updateElectionStatusById(electionId: number, updateStatusRequest: UpdateStatusRequest): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/election/update/status/` + electionId, updateStatusRequest);

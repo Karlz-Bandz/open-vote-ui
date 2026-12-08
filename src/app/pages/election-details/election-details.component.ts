@@ -9,6 +9,12 @@ import { UpdateStartDateRequest } from '../../models/update-start-date-request';
 import { UpdateEndDateRequest } from '../../models/update-end-date-request';
 import { UpdateTitleRequest } from '../../models/update-title-request';
 import { UpdateStatusRequest } from '../../models/update-status-request';
+import { UserResponse } from '../../models/user-response';
+import { UserService } from '../../services/user.service';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { AddCandidatesRequest } from '../../models/add-candidates-request';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'app-election-details',
@@ -16,7 +22,9 @@ import { UpdateStatusRequest } from '../../models/update-status-request';
   imports: [
     RouterLink,
     FormsModule,
-    AsyncPipe
+    AsyncPipe,
+    MatFormFieldModule,
+    MatSelectModule
   ],
   templateUrl: './election-details.component.html',
   styleUrl: './election-details.component.scss'
@@ -24,6 +32,8 @@ import { UpdateStatusRequest } from '../../models/update-status-request';
 export class ElectionDetailsComponent implements OnInit {
 
   election?: Election;
+  users: UserResponse[] = [];
+  selectedUserIds: number[] = [];
 
   isEditingStatus = false;
   isEditingTitle = false;
@@ -40,14 +50,60 @@ export class ElectionDetailsComponent implements OnInit {
 
   constructor(
     private router: ActivatedRoute,
-    private electionService: ElectionsService
-  ) {}
+    private electionService: ElectionsService,
+    private userService: UserService
+  ) { }
 
   ngOnInit(): void {
     const id = Number(this.router.snapshot.paramMap.get('id'));
-    this.electionService.getElectionById(id).subscribe((resp: Election) => {
-      this.election = resp;
+  
+    this.getElectionById(id);
+
+    this.isAdmin$.pipe(take(1)).subscribe(isAdmin => {
+      if (isAdmin) {
+        this.getAllUsers();
+      }
     });
+  }
+
+  getElectionById(electionId: number) {
+    this.electionService.getElectionById(electionId).subscribe((resp: Election) => {
+      this.election = resp;
+      this.selectedUserIds = resp.candidates.map(candidate => candidate.userId);
+    },
+      (err: any) => {
+        console.error(err);
+      });
+  }
+
+  addCandidates() {
+    if (this.election?.id === undefined) {
+      return;
+    }
+
+    const addCandidatesRequest: AddCandidatesRequest = {
+      electionId: this.election.id,
+      candidateIds: this.selectedUserIds
+    }
+
+    console.log(addCandidatesRequest);
+
+    this.electionService.addNewCandidatesToElection(addCandidatesRequest).subscribe(() => {
+      console.log("OK");
+      this.getElectionById(addCandidatesRequest.electionId);
+    },
+      (err: any) => {
+        console.error(err);
+      })
+  }
+
+  getAllUsers() {
+    this.userService.getAllUsers().subscribe((resp: UserResponse[]) => {
+      this.users = resp;
+    },
+      (err: any) => {
+        console.error(err);
+      })
   }
 
   editEndDate() {
@@ -63,7 +119,7 @@ export class ElectionDetailsComponent implements OnInit {
     if (!this.election) {
       return;
     }
-    
+
     this.editedStartDate = this.election.startDate;
     this.isEditingStartDate = true;
   }
@@ -181,7 +237,7 @@ export class ElectionDetailsComponent implements OnInit {
     };
 
     this.electionService.updateElectionTitleById(this.election.id, updateTitleRequest).subscribe({
-       next: () => {
+      next: () => {
         console.log("OK!");
       },
       error: err => {
@@ -203,7 +259,7 @@ export class ElectionDetailsComponent implements OnInit {
     };
 
     this.electionService.updateElectionStatusById(this.election.id, updateStatusRequest).subscribe({
-       next: () => {
+      next: () => {
         console.log("OK!");
       },
       error: err => {

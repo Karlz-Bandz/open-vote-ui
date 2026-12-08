@@ -35,7 +35,7 @@ export class RegisterComponent {
     }
 
     this.authService.registerUser(request).subscribe((resp: UserResponse) => {
-      console.log(resp.message);
+      console.log('OK');
       this.rout.navigate(['/login']);
     },
       (err: any) => {
